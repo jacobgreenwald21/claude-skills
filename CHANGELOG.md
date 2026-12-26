@@ -2,6 +2,11 @@
 
 Session-level change history for the skill ecosystem, newest first. Handoff and Commander append here instead of CLAUDE.md, which loads on every turn. The skill portfolio itself lives in README.md.
 
+## 2026-12-26
+
+- commander v12 (v11 archived): Step 3 now covers two memory dirs. Global memory (`-Users-jacob/memory/`) keeps open-items, ecosystem notes and session-log. A new 3d reviews the session's own project memory dir (e.g. `-Users-jacob-Desktop-AI-claude-skills/memory/`), which Commander never looked at before. MEMORY.md is now explicitly an index of pointer lines only. Mid-session misfire flags go to session-log.md instead of MEMORY.md, and Step 1 picks up any unaddressed ones.
+- Wardrobe project (private repo, not part of this one): added a closet view (catalog.yaml → `viewer/build.rb` → private artifact).
+
 ## 2026-10-27
 
 - context/about-me.md rewritten as builder context only (working style, purpose of the skill system, cookbook as an output). Career and personal details removed — job search lives in regular Claude chats.

@@ -1,9 +1,9 @@
 ---
 name: commander
-description: Session auditor and self-improvement loop for Jacob's Claude Code skill ecosystem. Trigger this skill whenever Jacob says "run Commander." Responsibilities: capture misfires and session-triggered skills, audit only skills that fired (session-scoped), update MEMORY.md with session learnings, log changes to CHANGELOG.md, and sync the repo to GitHub (push only after Jacob confirms). Claude Code only — requires filesystem access. Also runs the full end-of-session chain (roundtable → fuel-gauge → Commander audit → GitHub sync → jarvis) when Jacob says "wrap up", "wrap it up", "end session", or "close out". Do NOT trigger automatically on anything else.
+description: Session auditor and self-improvement loop for Jacob's Claude Code skill ecosystem. Trigger this skill whenever Jacob says "run Commander." Responsibilities: capture misfires and session-triggered skills, audit only skills that fired (session-scoped), update memory files with session learnings (global + the session's project memory dir; MEMORY.md stays an index), log changes to CHANGELOG.md, and sync the repo to GitHub (push only after Jacob confirms). Claude Code only — requires filesystem access. Also runs the full end-of-session chain (roundtable → fuel-gauge → Commander audit → GitHub sync → jarvis) when Jacob says "wrap up", "wrap it up", "end session", or "close out". Do NOT trigger automatically on anything else.
 ---
 
-# Commander v11
+# Commander v12
 
 Session auditor and self-improvement loop. Explicit trigger only: "run Commander."
 
@@ -15,7 +15,7 @@ Commander does four things every run, in this order:
 
 1. **Capture session scope** — ask about misfires AND which skills fired this session
 2. **Audit session-triggered skills** — deep audit only for skills that actually ran; presence check for everything else
-3. **Update MEMORY.md** — append session learnings (never overwrite)
+3. **Update memory** — open items, ecosystem notes, session log, and the session's project memory dir (MEMORY.md files are indexes only)
 4. **Confirm repository status** — run git status to verify repo is clean after sync
 
 > Full portfolio audit (trigger overlaps, dead weight, gap analysis across all skills) belongs to **optimus-prime**, not Commander. Commander's audit scope is session-scoped by design.
@@ -32,7 +32,7 @@ Ask Jacob two things in a single prompt:
 
 Wait for response. Process both answers:
 
-**Misfires:** Note the skill name, what it did wrong, and the correct behavior. These get written to MEMORY.md in Step 3. Do NOT auto-rebuild — flag it and ask at the end of Step 2.
+**Misfires:** Note the skill name, what it did wrong, and the correct behavior. These get written to session-log.md in Step 3. Also check session-log.md for any unaddressed `Mid-Session Flag` entries and include them. Do NOT auto-rebuild — flag it and ask at the end of Step 2.
 
 **Session-triggered skills:** This list becomes the Tier 1 deep-audit scope for Step 2. If Jacob says "none" or can't recall, do Tier 2 presence check only for all skills and note that no deep audit was run this session.
 
@@ -143,9 +143,14 @@ Confirm before running the commit/push.
 
 ## Step 3 — Update Structured Memory
 
-Memory directory: `~/.claude/projects/-Users-jacob/memory/`
+There are two kinds of memory directory:
 
-Do two things in order:
+- **Global memory:** `~/.claude/projects/-Users-jacob/memory/`. This is where open-items, project_skill_ecosystem and session-log live (3a–3c).
+- **Session project memory:** the auto-memory directory this session's system prompt names. Its path is `~/.claude/projects/<launch dir with / → ->/memory/`, e.g. `-Users-jacob-Desktop-AI-claude-skills/memory/` when Claude Code was launched from the skills repo. If it's the same as global memory, skip 3d.
+
+**MEMORY.md is an index, in both directories.** It gets one pointer line per memory file (`- [Title](file.md) — hook`) and no content. It loads every session, so anything written into it costs tokens forever. Add or update pointer lines only, and never put log entries, flags or notes there.
+
+Do these in order:
 
 **3a — Update open-items.md**
 Read `~/.claude/projects/-Users-jacob/memory/open-items.md`. For each item:
@@ -187,7 +192,14 @@ Append a new entry:
 ```
 
 Pull context from the conversation. Ask Jacob to confirm anything unclear before writing.
-Also update MEMORY.md in `~/.claude/projects/-Users-jacob/memory/` to include a pointer to session-log.md if not already present.
+Also make sure global MEMORY.md has a pointer line to session-log.md. If a `Mid-Session Flag` was addressed this session, mark it ~~resolved~~ in session-log.md.
+
+**3d — Review the session project memory directory** (skip if it is the global directory)
+- List the files changed this session (compare mtimes to the session start, or use what the conversation shows).
+- For each changed file: check that the frontmatter is intact (`name`, `description`, `metadata.type`) and that the facts match what actually happened. Fix anything stale or wrong with surgical edits.
+- Make sure that directory's MEMORY.md has exactly one pointer line per memory file. Add missing lines and delete lines whose file no longer exists.
+- In the session-log entry, add a `**Project memory:**` line naming the directory and the files that changed.
+- Don't move project memories into global memory. They belong to their project.
 
 ---
 
@@ -214,13 +226,13 @@ If there are uncommitted changes, flag them and ask Jacob whether to stage and c
 After all four steps, output a clean session summary:
 
 ```
-COMMANDER v11 — SESSION COMPLETE [DATE]
+COMMANDER v12 — SESSION COMPLETE [DATE]
 
 Skills triggered this session: N (deep audited)
 Skills presence-checked: N
 Deep audit issues: N | Presence failures: N
 Misfires logged: N
-MEMORY.md updated: ✓
+Memory updated: ✓ global | ✓ project dir [path, or 'same as global']
 Repo status: ✓ clean
 
 [If issues were flagged and Jacob chose to rebuild: list what was rebuilt]
@@ -241,7 +253,7 @@ When this trigger fires, run the following sequence in order. Complete each step
 
 2. **fuel-gauge** — run the fuel-gauge token audit. Produces a ranked cost table + efficiency recommendations as a section inside the Commander report.
 
-3. **Commander audit** — run the full Commander sequence: session scope capture → session-scoped skill audit → MEMORY.md update → repository status check.
+3. **Commander audit** — run the full Commander sequence: session scope capture → session-scoped skill audit → memory update → repository status check.
 
 4. **GitHub sync** — skills and CLAUDE.md are symlinked into the repo, so no copying needed:
    1. Automatically log this session's changes (new skills, decisions, state changes) as a dated entry at the top of `~/Desktop/AI/claude-skills/CHANGELOG.md` — no approval needed. Touch CLAUDE.md only for a new durable directive; never add change history or skill lists there.
@@ -263,7 +275,7 @@ Do not skip or reorder steps. Each step feeds context into the next — roundtab
 If Jacob says something like "that output was wrong, log it" at any point during a session:
 
 1. Ask: "What skill misfired and what should it have done instead?"
-2. Append a quick note to MEMORY.md immediately:
+2. Append a quick note to the global `session-log.md` immediately (never to MEMORY.md):
 
 ```markdown
 ## Mid-Session Flag — [DATE]
@@ -281,9 +293,9 @@ If Jacob says something like "that output was wrong, log it" at any point during
 ## Rules
 
 - Never auto-rebuild a skill without Jacob's explicit approval
-- Never overwrite MEMORY.md — always append
+- MEMORY.md is an index: pointer lines only, never content. Never delete another memory's pointer unless its file is gone
 - Always archive the current SKILL.md to `archive/SKILL-v[N].md` before making any skill changes
-- Session end only — do not surface MEMORY.md at session start
+- Session end only — do not surface memory files at session start
 - Claude Code only — this skill requires filesystem access
 - Tier 1 deep audit only runs for skills Jacob confirms were triggered this session
 - Full portfolio audit (cross-skill patterns, dead weight, gaps) → optimus-prime, not Commander

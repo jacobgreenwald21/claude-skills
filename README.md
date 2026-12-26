@@ -10,7 +10,7 @@ Skills that manage, evaluate, or build other skills.
 
 | Skill | Trigger | Purpose |
 |---|---|---|
-| commander | "run Commander"; full chain on "wrap up", "wrap it up", "end session", "close out" | Session auditor — captures misfires, session-scoped skill audit, reads and clears open-items.md, updates MEMORY.md, logs to CHANGELOG.md. "Wrap up" runs the full chain: roundtable → fuel-gauge → Commander → GitHub sync → jarvis. |
+| commander | "run Commander"; full chain on "wrap up", "wrap it up", "end session", "close out" | Session auditor — captures misfires, session-scoped skill audit, reads and clears open-items.md, updates global memory plus the session's project memory dir (MEMORY.md stays an index), logs to CHANGELOG.md. "Wrap up" runs the full chain: roundtable → fuel-gauge → Commander → GitHub sync → jarvis. |
 | fuel-gauge | "fuel gauge", "token audit", "check context usage", "check the fuel gauge" | Heuristic token usage auditor — estimates cost per skill fired, ranks by expense, surfaces efficiency recommendations and chain opportunities. Auto-runs inside Commander. |
 | optimus-prime | "optimus-prime", "optimus", "autobots roll out", "cross-skill review", "skill system audit" | Holistic cross-skill analysis — finds trigger overlaps, underused skills, and systemic gaps across the full portfolio. |
 | myth-busters | "myth-busters", "test the skill", "benchmark [skill name]", "run myth-busters on [skill]" | Runs an A/B evaluation of a specific skill — transcript-aware scoping, binary assertion grading, and a pass rate comparison. |
