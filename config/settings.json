@@ -1,0 +1,88 @@
+{
+  "skillOverrides": {
+    "autoplan": "user-invocable-only",
+    "benchmark": "user-invocable-only",
+    "benchmark-models": "user-invocable-only",
+    "canary": "user-invocable-only",
+    "codex": "user-invocable-only",
+    "connect-chrome": "user-invocable-only",
+    "cso": "user-invocable-only",
+    "design-consultation": "user-invocable-only",
+    "design-html": "user-invocable-only",
+    "design-review": "user-invocable-only",
+    "design-shotgun": "user-invocable-only",
+    "devex-review": "user-invocable-only",
+    "land-and-deploy": "user-invocable-only",
+    "landing-report": "user-invocable-only",
+    "learn": "user-invocable-only",
+    "office-hours": "user-invocable-only",
+    "pair-agent": "user-invocable-only",
+    "plan-ceo-review": "user-invocable-only",
+    "plan-design-review": "user-invocable-only",
+    "plan-devex-review": "user-invocable-only",
+    "plan-eng-review": "user-invocable-only",
+    "plan-tune": "user-invocable-only",
+    "scrape": "user-invocable-only",
+    "setup-browser-cookies": "user-invocable-only",
+    "setup-deploy": "user-invocable-only",
+    "setup-gbrain": "user-invocable-only",
+    "sync-gbrain": "user-invocable-only",
+    "skillify": "user-invocable-only",
+    "context-restore": "user-invocable-only",
+    "context-save": "user-invocable-only",
+    "gstack": "user-invocable-only",
+    "gstack-upgrade": "user-invocable-only",
+    "investigate": "user-invocable-only",
+    "qa-only": "user-invocable-only",
+    "unfreeze": "user-invocable-only",
+    "review": "user-invocable-only",
+    "anthropic-skills:critical": "off",
+    "anthropic-skills:yoda": "off",
+    "anthropic-skills:avoid-ai-writing": "off",
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:computer-use": "off",
+    "anthropic-skills:deep-research": "off",
+    "anthropic-skills:google-workspace": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:skill-creator": "off"
+  },
+  "enabledPlugins": {
+    "typesafe@typesafe-ai": false,
+    "data@synced": false,
+    "slack-by-salesforce@synced": false,
+    "cowork-plugin-management@synced": false,
+    "productivity@synced": false
+  },
+  "extraKnownMarketplaces": {
+    "typesafe-ai": {
+      "source": {
+        "source": "github",
+        "repo": "typesafe-ai/skills"
+      }
+    }
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$HOME/Desktop/AI/claude-skills/hooks/skill-sync-reminder.sh\" 2>/dev/null || true",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "\"$HOME/Desktop/AI/claude-skills/hooks/context-warning.sh\" 2>/dev/null || true",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

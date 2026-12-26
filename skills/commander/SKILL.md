@@ -3,7 +3,7 @@ name: commander
 description: Session auditor and self-improvement loop for Jacob's Claude Code skill ecosystem. Trigger this skill whenever Jacob says "run Commander." Responsibilities: capture misfires and session-triggered skills, audit only skills that fired (session-scoped), update memory files with session learnings (global + the session's project memory dir; MEMORY.md stays an index), log changes to CHANGELOG.md, and sync the repo to GitHub (push only after Jacob confirms). Claude Code only — requires filesystem access. Also runs the full end-of-session chain (roundtable → fuel-gauge → Commander audit → GitHub sync → jarvis) when Jacob says "wrap up", "wrap it up", "end session", or "close out". Do NOT trigger automatically on anything else.
 ---
 
-# Commander v12
+# Commander v13
 
 Session auditor and self-improvement loop. Explicit trigger only: "run Commander."
 
@@ -46,7 +46,9 @@ Audit runs in two tiers based on what fired this session.
 
 ### Tier 1 — Deep Audit (session-triggered skills only)
 
-For each skill Jacob listed in Step 1, read its full SKILL.md and check:
+Built-in or third-party skills (Claude Code bundled skills like update-config, gstack, synced claude.ai skills) are out of scope: note them as "built-in, not audited" and move on. Deep audit only skills that live in `~/Desktop/AI/claude-skills/skills/`.
+
+For each remaining skill Jacob listed in Step 1, read its full SKILL.md and check:
 
 | Check | What to look for |
 |-------|-----------------|
@@ -128,6 +130,22 @@ Wait for response before proceeding.
 After applying any fixes, automatically check both files before syncing — no approval needed:
 - Add this session's skill changes as a dated entry at the top of `~/Desktop/AI/claude-skills/CHANGELOG.md` (reuse today's entry if one exists). Do not write change history or skill lists into `~/.claude/CLAUDE.md` — it loads every turn; edit it only for a new durable directive.
 - Read `~/Desktop/AI/claude-skills/README.md` and check if any skill's trigger, purpose, or behavior changed. If so, update it now.
+- Run the settings backup below.
+
+### Settings backup
+
+`~/.claude/settings.json` holds the hook registrations and skill overrides but isn't symlinked into the repo, so copy it in before every sync. Skip the copy and tell Jacob if the file holds anything that looks like a credential:
+
+```bash
+s=~/.claude/settings.json; d=~/Desktop/AI/claude-skills/config/settings.json
+if jq -e 'has("env") or has("apiKeyHelper") or has("awsCredentialExport") or has("otelHeadersHelper")' "$s" >/dev/null || grep -qiE 'token|secret|password|bearer' "$s"; then
+  echo "SKIPPED settings backup: possible credential in settings.json"
+else
+  mkdir -p "$(dirname "$d")" && cp "$s" "$d" && git -C ~/Desktop/AI/claude-skills status --short config/
+fi
+```
+
+If `git status` shows `config/settings.json` changed, mention it in the CHANGELOG entry (e.g. "settings: added X hook"). The copy is one-way: restoring on a new machine means copying it back to `~/.claude/settings.json` by hand.
 
 Then sync to GitHub:
 
@@ -226,7 +244,7 @@ If there are uncommitted changes, flag them and ask Jacob whether to stage and c
 After all four steps, output a clean session summary:
 
 ```
-COMMANDER v12 — SESSION COMPLETE [DATE]
+COMMANDER v13 — SESSION COMPLETE [DATE]
 
 Skills triggered this session: N (deep audited)
 Skills presence-checked: N
@@ -255,7 +273,8 @@ When this trigger fires, run the following sequence in order. Complete each step
 
 3. **Commander audit** — run the full Commander sequence: session scope capture → session-scoped skill audit → memory update → repository status check.
 
-4. **GitHub sync** — skills and CLAUDE.md are symlinked into the repo, so no copying needed:
+4. **GitHub sync** — skills and CLAUDE.md are symlinked into the repo; settings.json is not, so it gets copied:
+   0. Run the Settings backup from Step 2.
    1. Automatically log this session's changes (new skills, decisions, state changes) as a dated entry at the top of `~/Desktop/AI/claude-skills/CHANGELOG.md` — no approval needed. Touch CLAUDE.md only for a new durable directive; never add change history or skill lists there.
    2. Automatically check if README.md needs updates for any skill whose trigger, purpose, or behavior changed. If so, update it now — no approval needed.
    3. Stage everything: `git -C ~/Desktop/AI/claude-skills add .`
