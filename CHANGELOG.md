@@ -2,6 +2,13 @@
 
 Session-level change history for the skill ecosystem, newest first. Handoff and Commander append here instead of CLAUDE.md, which loads on every turn. The skill portfolio itself lives in README.md.
 
+## 2026-12-27
+
+- fuel-gauge v2.0 (v1 archived): real token counts instead of bytes ÷ 4 guesses. New `scripts/usage.py` reads the session transcript and reports context now/peak, session totals (input, cache write, cache read, output) and a per-skill table (context added + output from each Skill call to the next skill or user message). The transcript repeats a message's usage on every content block, so the script counts once per message id. Without that, totals came out 2–3.7x too high. HIGH BURN now triggers at 80% of the context window, the same threshold as the context-warning hook, replacing the old 500K estimate.
+- Sunday Kickoff's first full cloud run (Dec 27) succeeded but made two mistakes. It picked "delete the old trigger" from a stale changelog line, and its skill nudge named the wrong function. Four rules added to the prompt: changelog and handoff items are leads, not proof, and account, scheduled-task and settings tasks never become picks; read a function before naming it; picks as paragraphs, not numbered; read every skill's frontmatter, not a sample.
+- New scheduled task Sunday Kickoff Watch (`trig_01SWQtDSNYAjZP1YHP1CU3Gt`), Mondays 9 AM ET, Haiku 5.5, Gmail only, no repos. It emails only if no Sunday Kickoff email arrived in the last 2 days, so a failed run and a missed fire both get caught. Its test run found the Dec 27 email and sent nothing.
+- Cookbook (`dev`, separate repo): renderDraft, showError and the draft's total time are now escaped. `sendChat` handles the `schema_enforcement_failed` stop reason ahead of any structured-outputs or model move.
+
 ## 2026-12-26
 
 - commander v12 (v11 archived): Step 3 now covers two memory dirs. Global memory (`-Users-jacob/memory/`) keeps open-items, ecosystem notes and session-log. A new 3d reviews the session's own project memory dir (e.g. `-Users-jacob-Desktop-AI-claude-skills/memory/`), which Commander never looked at before. MEMORY.md is now explicitly an index of pointer lines only. Mid-session misfire flags go to session-log.md instead of MEMORY.md, and Step 1 picks up any unaddressed ones.
