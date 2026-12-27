@@ -3,7 +3,7 @@ name: commander
 description: Session auditor and self-improvement loop for Jacob's Claude Code skill ecosystem. Trigger this skill whenever Jacob says "run Commander." Responsibilities: capture misfires and session-triggered skills, audit only skills that fired (session-scoped), update memory files with session learnings (global + the session's project memory dir; MEMORY.md stays an index), log changes to CHANGELOG.md, and sync the repo to GitHub (push only after Jacob confirms). Claude Code only — requires filesystem access. Also runs the full end-of-session chain (roundtable → fuel-gauge → Commander audit → GitHub sync → jarvis) when Jacob says "wrap up", "wrap it up", "end session", or "close out". Do NOT trigger automatically on anything else.
 ---
 
-# Commander v13
+# Commander v14
 
 Session auditor and self-improvement loop. Explicit trigger only: "run Commander."
 
@@ -244,7 +244,7 @@ If there are uncommitted changes, flag them and ask Jacob whether to stage and c
 After all four steps, output a clean session summary:
 
 ```
-COMMANDER v13 — SESSION COMPLETE [DATE]
+COMMANDER v14 — SESSION COMPLETE [DATE]
 
 Skills triggered this session: N (deep audited)
 Skills presence-checked: N
@@ -269,7 +269,7 @@ When this trigger fires, run the following sequence in order. Complete each step
 
 1. **roundtable** — produce the human-readable session recap (what was built, where things stand, what's next). Follow the roundtable skill's output format exactly.
 
-2. **fuel-gauge** — run the fuel-gauge token audit. Produces a ranked cost table + efficiency recommendations as a section inside the Commander report.
+2. **fuel-gauge** — invoke the fuel-gauge skill (through the Skill tool, not by running its script directly, so its own cost shows in the table). Produces a ranked cost table + efficiency recommendations as a section inside the Commander report.
 
 3. **Commander audit** — run the full Commander sequence: session scope capture → session-scoped skill audit → memory update → repository status check.
 
@@ -280,7 +280,7 @@ When this trigger fires, run the following sequence in order. Complete each step
    3. Stage everything: `git -C ~/Desktop/AI/claude-skills add .`
 
    Prompt Jacob: "Ready to push updates to GitHub. Confirm?"
-   - On confirmation: `git -C ~/Desktop/AI/claude-skills commit -m "session sync [DATE]" && git -C ~/Desktop/AI/claude-skills push origin main`
+   - On confirmation: `git -C ~/Desktop/AI/claude-skills commit -m "commander sync [DATE]" && git -C ~/Desktop/AI/claude-skills push origin main`
    - If Jacob declines: skip the commit/push and proceed to jarvis.
 
 5. **jarvis** — read session context and memory files, then surface 3 short-term + 1 long-term idea based on everything that just happened.
