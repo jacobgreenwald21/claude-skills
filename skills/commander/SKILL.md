@@ -3,7 +3,7 @@ name: commander
 description: Session auditor and self-improvement loop for Jacob's Claude Code skill ecosystem. Trigger this skill whenever Jacob says "run Commander." Responsibilities: capture misfires and session-triggered skills, audit only skills that fired (session-scoped), update memory files with session learnings (global + the session's project memory dir; MEMORY.md stays an index), log changes to CHANGELOG.md, and sync the repo to GitHub (push only after Jacob confirms). Claude Code only — requires filesystem access. Also runs the full end-of-session chain (roundtable → fuel-gauge → Commander audit → GitHub sync → jarvis) when Jacob says "wrap up", "wrap it up", "end session", or "close out". Do NOT trigger automatically on anything else.
 ---
 
-# Commander v14
+# Commander v15
 
 Session auditor and self-improvement loop. Explicit trigger only: "run Commander."
 
@@ -61,11 +61,13 @@ For each remaining skill Jacob listed in Step 1, read its full SKILL.md and chec
 
 ### Tier 2 — Presence Check (all other installed skills)
 
-For every skill NOT in the Tier 1 list, first check whether the file has changed since the last commit:
+Check every skill in the list below in **one command**, not one call per skill (ignore the Tier 1 rows in the output):
 
 ```bash
-git -C ~/Desktop/AI/claude-skills status --short skills/[skill-name]/SKILL.md
+cd ~/Desktop/AI/claude-skills && for f in skills/{avoid-ai-writing,checkpoint,code-debug,code-review,commander,critical,docx,fuel-gauge,goal-designer,graph-designer,handoff,jarvis,myth-busters,optimus-prime,pdf,pptx,roundtable,skill-builder,skill-namer,verdict,xlsx,yoda}/SKILL.md skills/handoff/{chat,claude-code}-SKILL.md; do [ -s "$f" ] || { echo "MISSING $f"; continue; }; st=$(git status --short "$f"); echo "${st:-unchanged} $f"; done
 ```
+
+Keep the brace list in step with the Skills list below.
 
 - If output is **empty** (no changes since last commit): mark ✓ present (unchanged) and skip reading the file.
 - If output shows **modified or untracked**: read the first 15 lines (frontmatter + opening section) and confirm:
@@ -130,9 +132,9 @@ Wait for response before proceeding.
 After applying any fixes, automatically check both files before syncing — no approval needed:
 - Add this session's skill changes as a dated entry at the top of `~/Desktop/AI/claude-skills/CHANGELOG.md` (reuse today's entry if one exists). Do not write change history or skill lists into `~/.claude/CLAUDE.md` — it loads every turn; edit it only for a new durable directive.
 - Read `~/Desktop/AI/claude-skills/README.md` and check if any skill's trigger, purpose, or behavior changed. If so, update it now.
-- Run the settings backup below.
+- Run the sync prep below.
 
-### Settings backup
+### Sync prep (settings backup + staging, one command)
 
 `~/.claude/settings.json` holds the hook registrations and skill overrides but isn't symlinked into the repo, so copy it in before every sync. Skip the copy and tell Jacob if the file holds anything that looks like a credential:
 
@@ -141,18 +143,17 @@ s=~/.claude/settings.json; d=~/Desktop/AI/claude-skills/config/settings.json
 if jq -e 'has("env") or has("apiKeyHelper") or has("awsCredentialExport") or has("otelHeadersHelper")' "$s" >/dev/null || grep -qiE 'token|secret|password|bearer' "$s"; then
   echo "SKIPPED settings backup: possible credential in settings.json"
 else
-  mkdir -p "$(dirname "$d")" && cp "$s" "$d" && git -C ~/Desktop/AI/claude-skills status --short config/
+  mkdir -p "$(dirname "$d")" && cp "$s" "$d"
 fi
+cd ~/Desktop/AI/claude-skills && git add . && git status --short && echo "--- unpushed:" && git log --oneline origin/main..HEAD
 ```
 
-If `git status` shows `config/settings.json` changed, mention it in the CHANGELOG entry (e.g. "settings: added X hook"). The copy is one-way: restoring on a new machine means copying it back to `~/.claude/settings.json` by hand.
+If the status lines show `config/settings.json` changed, mention it in the CHANGELOG entry (e.g. "settings: added X hook"). The copy is one-way: restoring on a new machine means copying it back to `~/.claude/settings.json` by hand.
 
-Then sync to GitHub:
+Then, after Jacob confirms, commit, push and check status in one command (this also covers Step 4):
 
 ```bash
-git -C ~/Desktop/AI/claude-skills add .
-git -C ~/Desktop/AI/claude-skills commit -m "commander sync [DATE]"
-git -C ~/Desktop/AI/claude-skills push origin main
+cd ~/Desktop/AI/claude-skills && git commit -q -m "commander sync [DATE]" && git push origin main 2>&1 | tail -1 && git status
 ```
 
 Confirm before running the commit/push.
@@ -168,7 +169,10 @@ There are two kinds of memory directory:
 
 **MEMORY.md is an index, in both directories.** It gets one pointer line per memory file (`- [Title](file.md) — hook`) and no content. It loads every session, so anything written into it costs tokens forever. Add or update pointer lines only, and never put log entries, flags or notes there.
 
-Do these in order:
+Do these in order, but batch the file work. Every API call re-reads the whole conversation, and by wrap-up that's 200K+ tokens a call, so the number of calls is the cost that matters here:
+- **One call to read:** open-items.md, project_skill_ecosystem.md, the last ~30 lines of session-log.md and global MEMORY.md, in a single Bash command.
+- **One call to write:** all of 3a–3c's edits in a single `python3 -I` script. Use assert-checked exact replacements for the surgical edits and an append for the session-log entry.
+- **One call for 3d:** list the project memory dir and its MEMORY.md pointers together.
 
 **3a — Update open-items.md**
 Read `~/.claude/projects/-Users-jacob/memory/open-items.md`. For each item:
@@ -223,11 +227,7 @@ Also make sure global MEMORY.md has a pointer line to session-log.md. If a `Mid-
 
 ## Step 4 — Confirm Repository Status
 
-Run every time Commander executes after the sync step.
-
-```bash
-git -C ~/Desktop/AI/claude-skills status
-```
+The commit-and-push command above ends with `git status`, so there's no separate call. If Jacob declined the push, run `git -C ~/Desktop/AI/claude-skills status` once instead.
 
 Report the result:
 
@@ -244,7 +244,7 @@ If there are uncommitted changes, flag them and ask Jacob whether to stage and c
 After all four steps, output a clean session summary:
 
 ```
-COMMANDER v14 — SESSION COMPLETE [DATE]
+COMMANDER v15 — SESSION COMPLETE [DATE]
 
 Skills triggered this session: N (deep audited)
 Skills presence-checked: N
@@ -274,13 +274,12 @@ When this trigger fires, run the following sequence in order. Complete each step
 3. **Commander audit** — run the full Commander sequence: session scope capture → session-scoped skill audit → memory update → repository status check.
 
 4. **GitHub sync** — skills and CLAUDE.md are symlinked into the repo; settings.json is not, so it gets copied:
-   0. Run the Settings backup from Step 2.
    1. Automatically log this session's changes (new skills, decisions, state changes) as a dated entry at the top of `~/Desktop/AI/claude-skills/CHANGELOG.md` — no approval needed. Touch CLAUDE.md only for a new durable directive; never add change history or skill lists there.
    2. Automatically check if README.md needs updates for any skill whose trigger, purpose, or behavior changed. If so, update it now — no approval needed.
-   3. Stage everything: `git -C ~/Desktop/AI/claude-skills add .`
+   3. Run the Sync prep from Step 2. It backs up settings, stages everything, and lists the status and unpushed commits in one command.
 
    Prompt Jacob: "Ready to push updates to GitHub. Confirm?"
-   - On confirmation: `git -C ~/Desktop/AI/claude-skills commit -m "commander sync [DATE]" && git -C ~/Desktop/AI/claude-skills push origin main`
+   - On confirmation: run the commit-and-push command from Step 2 (it ends with `git status`, covering Step 4).
    - If Jacob declines: skip the commit/push and proceed to jarvis.
 
 5. **jarvis** — read session context and memory files, then surface 3 short-term + 1 long-term idea based on everything that just happened.
