@@ -12,9 +12,22 @@ counted once per message id.
 import glob
 import json
 import os
+import re
 import sys
 
 DEFAULT_WINDOW = 1_000_000
+
+# A reply to a skill's question stays in that skill's segment. The skill "asked" if the
+# last paragraph of its final text has a "?" or one of these request phrases.
+ASK_WORDS = re.compile(
+    r'\b(confirm|approve|pick|choose|tell me|let me know|list anything)\b|say "?none', re.I)
+# Skills whose closing question offers new work: the reply starts a new task, so it always closes.
+CLOSE_ON_REPLY = {"jarvis"}
+
+
+def asked_question(text):
+    last = text.strip().rsplit("\n\n", 1)[-1]
+    return "?" in last or bool(ASK_WORDS.search(last))
 
 
 def newest_transcript():
@@ -67,6 +80,7 @@ def main():
     segments = []          # [skill, start_context, end_context, output]
     current = None
     last_context = 0
+    last_text = ""         # latest main-thread assistant text, to tell if a skill asked something
 
     with open(path) as f:
         for line in f:
@@ -76,10 +90,10 @@ def main():
                 continue
 
             if is_human_turn(e):
-                if current:
+                name = slash_skill(e)
+                if current and (name or current[0] in CLOSE_ON_REPLY or not asked_question(last_text)):
                     segments.append(current)
                     current = None
-                name = slash_skill(e)
                 if name:
                     current = [name, last_context, last_context, 0]
                 continue
@@ -112,6 +126,8 @@ def main():
                     current[3] += u.get("output_tokens") or 0
 
             for b in msg.get("content") or []:
+                if isinstance(b, dict) and b.get("type") == "text" and b.get("text", "").strip():
+                    last_text = b["text"]
                 if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == "Skill":
                     if current:
                         segments.append(current)

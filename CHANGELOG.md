@@ -2,6 +2,10 @@
 
 Session-level change history for the skill ecosystem, newest first. Handoff and Commander append here instead of CLAUDE.md, which loads on every turn. The skill portfolio itself lives in README.md.
 
+## 2026-12-28
+
+- fuel-gauge v2.2 (v2.1 archived as SKILL-v3.md): `usage.py` no longer ends a skill's segment at every user message. If the assistant's last paragraph asked something (a "?" or confirm/approve/pick/choose/tell me/let me know/say "none"/list anything), the reply stays in the skill's segment. A new skill or `/command` still closes it. Before, skills that stop to ask were badly undercounted. Re-run on four past Commander wrap-ups: context added went from 4.5–5.1K to 13.7–32.4K, output from 0.2–0.5K to 3.0–10.6K. That matches the +14–40K measured by hand. Phase 2 of SKILL.md describes the rule and its edge case. jarvis is exempt (`CLOSE_ON_REPLY`): its closing question offers new work, so the reply always closes its segment. Without that exemption, jarvis got credit for the whole session that followed it.
+
 ## 2026-12-27
 
 - fuel-gauge `usage.py`: skips the compaction summary (`isCompactSummary`). It quotes `<command-name>/`, so it was showing up as a junk skill row. fuel-gauge v2.1 (v2 archived): HIGH BURN now says "run checkpoint or wrap up" instead of "run handoff".

@@ -1,7 +1,7 @@
 ---
 name: fuel-gauge
 description: Use this skill when Jacob says "fuel gauge", "token audit", "check context usage", "how much have we used", or "check the fuel gauge". Also invoked explicitly by Commander as a named audit step. Do NOT auto-trigger on general questions about tokens, context limits, or API costs — only on explicit audit requests.
-version: 2.1
+version: 2.2
 ---
 
 # Fuel Gauge — Token Usage Auditor
@@ -26,8 +26,11 @@ It prints:
 If the script errors, say so with its message and stop. Never fall back to guessing numbers.
 
 ## Phase 2 — Read the per-skill table correctly
-A skill's segment runs from its Skill call (or `/skill` command) to the next skill call or Jacob's next message. So:
+A skill's segment runs from its Skill call (or `/skill` command) to the next skill call, or to Jacob's next message unless that message answers a question the skill asked. A message counts as an answer when the last paragraph before it had a "?" or a request (confirm, approve, pick, choose, tell me, let me know, say "none", list anything). So:
 - Work done after the skill in the same turn counts toward it.
+- A skill that stops to ask (Commander, verdict) keeps the work done after Jacob answers. A message after a non-question (e.g. "what's next" after a summary) closes the segment.
+- jarvis is the exception (`CLOSE_ON_REPLY` in the script): its closing question offers new work, so Jacob's next message always closes it.
+- The answer check is a keyword heuristic. A question asked at the end of unrelated work right after a skill can pull that work into the skill.
 - When one skill invokes another (Commander calling roundtable), the inner skill gets those tokens. The outer one looks cheap.
 - Skills that run in a subagent show near 0 here. Their cost is in the Subagents line.
 
