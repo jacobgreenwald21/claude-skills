@@ -1,7 +1,7 @@
 ---
 name: fuel-gauge
 description: Use this skill when Jacob says "fuel gauge", "token audit", "check context usage", "how much have we used", or "check the fuel gauge". Also invoked explicitly by Commander as a named audit step. Do NOT auto-trigger on general questions about tokens, context limits, or API costs — only on explicit audit requests.
-version: 2.0
+version: 2.1
 ---
 
 # Fuel Gauge — Token Usage Auditor
@@ -69,4 +69,4 @@ Keep the full output under 300 words. This lives inside Commander's report — d
 - Do not invent recommendations — only flag real patterns in the numbers
 - Never recommend retiring a skill based on one session's data alone; flag for monitoring instead
 - Keep output compact — this is a section inside Commander, not a standalone report
-- If context peak is 80% of the window or more, halt recommendations and output only: "⚠ HIGH BURN: context at Z% — run handoff before continuing." (Same threshold as the context-warning hook.)
+- If context peak is 80% of the window or more, halt recommendations and output only: "⚠ HIGH BURN: context at Z% — run checkpoint or wrap up." (Same threshold as the context-warning hook.)

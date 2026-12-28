@@ -4,6 +4,8 @@ Session-level change history for the skill ecosystem, newest first. Handoff and 
 
 ## 2026-12-27
 
+- fuel-gauge `usage.py`: skips the compaction summary (`isCompactSummary`). It quotes `<command-name>/`, so it was showing up as a junk skill row. fuel-gauge v2.1 (v2 archived): HIGH BURN now says "run checkpoint or wrap up" instead of "run handoff".
+- commander v16 (v15 archived): the "session end only" rule now says startup context is the SessionStart hook's job, so it no longer reads as conflicting with the hook.
 - New SessionStart hook `hooks/session-context.sh`, registered for startup and /clear (resume and compaction already carry context). It injects open-items.md and the latest session-log entry from global memory, capped at 8K chars, as background context. That memory only auto-loads in sessions launched from `~`, which was the last real reason to write handoff files between Claude Code sessions. README gets a Hooks section listing all three hooks.
 - roundtable v5 (v4 archived): dropped the "Want a handoff file?" line at the end of the recap. The handoff skill is still there if asked for by name.
 - open-items.md: removed the resolved AP Invoice Agent block.

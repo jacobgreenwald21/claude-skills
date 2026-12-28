@@ -31,7 +31,9 @@ def context_of(u):
 def is_human_turn(entry):
     """A user turn typed by the person, not a tool result."""
     # isMeta marks injected text, such as a skill's SKILL.md loading after a Skill call.
-    if entry.get("type") != "user" or entry.get("isSidechain") or entry.get("isMeta"):
+    # isCompactSummary marks the summary written at compaction, which can quote "<command-name>/".
+    if (entry.get("type") != "user" or entry.get("isSidechain") or entry.get("isMeta")
+            or entry.get("isCompactSummary")):
         return False
     content = (entry.get("message") or {}).get("content")
     if isinstance(content, str):

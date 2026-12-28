@@ -3,7 +3,7 @@ name: commander
 description: Session auditor and self-improvement loop for Jacob's Claude Code skill ecosystem. Trigger this skill whenever Jacob says "run Commander." Responsibilities: capture misfires and session-triggered skills, audit only skills that fired (session-scoped), update memory files with session learnings (global + the session's project memory dir; MEMORY.md stays an index), log changes to CHANGELOG.md, and sync the repo to GitHub (push only after Jacob confirms). Claude Code only — requires filesystem access. Also runs the full end-of-session chain (roundtable → fuel-gauge → Commander audit → GitHub sync → jarvis) when Jacob says "wrap up", "wrap it up", "end session", or "close out". Do NOT trigger automatically on anything else.
 ---
 
-# Commander v15
+# Commander v16
 
 Session auditor and self-improvement loop. Explicit trigger only: "run Commander."
 
@@ -244,7 +244,7 @@ If there are uncommitted changes, flag them and ask Jacob whether to stage and c
 After all four steps, output a clean session summary:
 
 ```
-COMMANDER v15 — SESSION COMPLETE [DATE]
+COMMANDER v16 — SESSION COMPLETE [DATE]
 
 Skills triggered this session: N (deep audited)
 Skills presence-checked: N
@@ -313,7 +313,7 @@ If Jacob says something like "that output was wrong, log it" at any point during
 - Never auto-rebuild a skill without Jacob's explicit approval
 - MEMORY.md is an index: pointer lines only, never content. Never delete another memory's pointer unless its file is gone
 - Always archive the current SKILL.md to `archive/SKILL-v[N].md` before making any skill changes
-- Session end only — do not surface memory files at session start
+- Session end only. Startup context is the SessionStart hook's job (`hooks/session-context.sh`), not Commander's
 - Claude Code only — this skill requires filesystem access
 - Tier 1 deep audit only runs for skills Jacob confirms were triggered this session
 - Full portfolio audit (cross-skill patterns, dead weight, gaps) → optimus-prime, not Commander
