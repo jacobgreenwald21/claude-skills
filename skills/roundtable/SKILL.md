@@ -14,7 +14,7 @@ If the user passes `--terse`, skip prose and return a compressed version only:
 - **Stands:** [1–2 sentences max]
 - **Next:** [bulleted list, one phrase each]
 
-No section headers, no handoff offer, no explanation.
+No section headers, no explanation.
 
 ## Phase 1 — Survey the Session
 Scan the full conversation for:
@@ -51,9 +51,6 @@ Print inline in chat. Structure:
 ---
 
 Tone: structured but readable — closer to a well-organized paragraph than a raw task list. Each item should be a complete thought, not a fragment.
-
-After the closing `---`, add one line:
-*Want a handoff file for next session? Say "generate handoff."*
 
 ## Output Format
 Chat only. No files written. No memory updates. No git commands.

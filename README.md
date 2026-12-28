@@ -90,6 +90,18 @@ Design and stress-test autonomous multi-turn work. From the "Loops for Knowledge
 
 ---
 
+## Hooks
+
+Scripts in `hooks/`, registered in `~/.claude/settings.json` (backed up to `config/settings.json`). They run on their own, no trigger needed.
+
+| Hook | Event | Purpose |
+|---|---|---|
+| session-context.sh | SessionStart (startup, /clear) | Loads open-items.md and the latest session-log entry from global memory into a new session, since global memory doesn't auto-load outside `~`. Capped at 8K chars. Replaces the end-of-session handoff for Claude Code. |
+| skill-sync-reminder.sh | Stop | Reminds once per batch of uncommitted changes in this repo to run Commander and sync. |
+| context-warning.sh | Stop | Warns once when context crosses 80% of the window: run checkpoint or wrap up. |
+
+---
+
 ## gstack
 
 Browser automation and shipping skills from [gstack](https://github.com/garrytan/gstack). Installed at `~/.claude/skills/gstack/` and maintained via gstack's own git — not tracked in this repo. The skills below are worth invoking explicitly. `careful`, `freeze`, and `guard` are also installed but run as automatic hook-based safety rails.
