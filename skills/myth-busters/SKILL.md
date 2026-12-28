@@ -68,7 +68,7 @@ Label your entire response [WITH SKILL]. At the end, note the approximate word c
 **Agent B — WITHOUT SKILL**
 
 Prompt:
-"You are Claude responding to a user prompt. You have no special skills, frameworks, or structured workflows active. Do not follow any phases, templates, or output formats. Respond naturally and directly, as you would by default with no system prompt or skill context.
+"You are Claude responding to a user prompt. You have no special skills, frameworks, or structured workflows active. Do not follow any phases, templates, or output formats. Respond naturally and directly, as you would by default with no system prompt or skill context. Do not use the Skill tool.
 
 Respond to this prompt:
 [test prompt]
@@ -119,6 +119,6 @@ Chat only. No files written. Both runs are shown inline so results are immediate
 - Never grade holistically — every assertion must have an explicit PASS or FAIL with a reason
 - Never use vague assertions like "output is good" — each assertion must be binary and testable
 - Keep assertions to 4–7 — more than that dilutes the signal
-- The WITHOUT SKILL agent must receive only the test prompt — never pass it the SKILL.md content or any skill context (contamination is structurally prevented by the separate context window, not by self-discipline)
+- The WITHOUT SKILL agent must receive only the test prompt — never pass it the SKILL.md content or any skill context (the separate context window keeps the SKILL.md out, but a subagent still sees the skill listing and can load the target skill itself, so its prompt must forbid the Skill tool)
 - The verdict must name specific failing assertions if any exist, not just report the score
 - When uncertain whether an assertion passes, default to FAIL and note the ambiguity — do not silently round up to a pass
