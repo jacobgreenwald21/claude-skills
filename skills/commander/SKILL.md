@@ -3,7 +3,7 @@ name: commander
 description: Session auditor and self-improvement loop for Jacob's Claude Code skill ecosystem. Trigger this skill whenever Jacob says "run Commander." Responsibilities: capture misfires and session-triggered skills, audit only skills that fired (session-scoped), update memory files with session learnings (global + the session's project memory dir; MEMORY.md stays an index), log changes to CHANGELOG.md, and sync the repo to GitHub (push only after Jacob confirms). Claude Code only — requires filesystem access. Also runs the full end-of-session chain (roundtable → fuel-gauge → Commander audit → GitHub sync → jarvis) when Jacob says "wrap up", "wrap it up", "end session", or "close out". Do NOT trigger automatically on anything else.
 ---
 
-# Commander v16
+# Commander v17
 
 Session auditor and self-improvement loop. Explicit trigger only: "run Commander."
 
@@ -46,7 +46,7 @@ Audit runs in two tiers based on what fired this session.
 
 ### Tier 1 — Deep Audit (session-triggered skills only)
 
-Built-in or third-party skills (Claude Code bundled skills like update-config, gstack, synced claude.ai skills) are out of scope: note them as "built-in, not audited" and move on. Deep audit only skills that live in `~/Desktop/AI/claude-skills/skills/`.
+Built-in or third-party skills (Claude Code bundled skills like update-config, synced claude.ai skills) are out of scope: note them as "built-in, not audited" and move on. Deep audit only skills that live in `~/Desktop/AI/claude-skills/skills/`.
 
 For each remaining skill Jacob listed in Step 1, read its full SKILL.md and check:
 
@@ -244,7 +244,7 @@ If there are uncommitted changes, flag them and ask Jacob whether to stage and c
 After all four steps, output a clean session summary:
 
 ```
-COMMANDER v16 — SESSION COMPLETE [DATE]
+COMMANDER v17 — SESSION COMPLETE [DATE]
 
 Skills triggered this session: N (deep audited)
 Skills presence-checked: N

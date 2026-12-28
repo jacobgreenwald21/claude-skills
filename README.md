@@ -62,7 +62,7 @@ Skills for working with file formats.
 
 | Skill | Trigger | Purpose |
 |---|---|---|
-| pdf | Any mention of a .pdf file or request to produce one | Handles all PDF operations — reading, merging, splitting, creating, filling forms, OCR, and image extraction. |
+| pdf | Any mention of a .pdf file or request to produce one | Handles all PDF operations — reading, merging, splitting, creating, filling forms, OCR, and image extraction. Markdown and write-ups go through `scripts/md2pdf` (pandoc + Typst house style). |
 | docx | "Word doc", "word document", ".docx", or requests for a report/memo/letter as a Word file | Creates, reads, edits, and manipulates Word documents with full formatting support. |
 | pptx | "deck", "slides", "presentation", or any .pptx filename | Handles all .pptx operations — creating, editing, reading, and combining presentations. |
 | xlsx | Any .xlsx, .xlsm, .csv, or .tsv file reference, or any spreadsheet task | Creates, reads, edits, and cleans spreadsheet files with formula integrity and formatting standards. |
@@ -99,19 +99,3 @@ Scripts in `hooks/`, registered in `~/.claude/settings.json` (backed up to `conf
 | session-context.sh | SessionStart (startup, /clear) | Loads open-items.md and the latest session-log entry from global memory into a new session, since global memory doesn't auto-load outside `~`. Capped at 8K chars. Replaces the end-of-session handoff for Claude Code. |
 | skill-sync-reminder.sh | Stop | Reminds once per batch of uncommitted changes in this repo to run Commander and sync. |
 | context-warning.sh | Stop | Warns once when context crosses 80% of the window: run checkpoint or wrap up. |
-
----
-
-## gstack
-
-Browser automation and shipping skills from [gstack](https://github.com/garrytan/gstack). Installed at `~/.claude/skills/gstack/` and maintained via gstack's own git — not tracked in this repo. The skills below are worth invoking explicitly. `careful`, `freeze`, and `guard` are also installed but run as automatic hook-based safety rails.
-
-| Skill | Trigger | Purpose |
-|---|---|---|
-| qa | `/qa` | Headless browser QA — navigates the live deployed URL, tests user flows end-to-end, and files bug reports with screenshots and repro steps. Run after any significant change. |
-| health | `/health` | Runs type checker, linter, and test runner against the project and returns a weighted 0–10 code quality score with trend tracking across sessions. |
-| retro | `/retro` | Weekly engineering retro — analyzes commit history, surfaces what shipped and what stalled, and tracks trends across multiple retros. |
-| ship | `/ship` | Full PR workflow in one command — VERSION bump, CHANGELOG update, commit, push, and PR creation. Cookbook repo only. |
-| document-release | `/document-release` | Post-ship doc sync — reads all project docs, cross-references the diff, and updates README, CHANGELOG, and CLAUDE.md. Cookbook repo only. |
-| review | `/review` (manual only — user-invocable-only) | Pre-landing PR diff review. Complement to the local `code-review` skill, which is the auto-triggering default — type `/review` for a second opinion before merging. |
-| browse | `/browse` | Direct headless browser control — navigate URLs, interact with elements, diff before/after, and take annotated screenshots on demand. |

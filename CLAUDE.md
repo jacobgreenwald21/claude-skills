@@ -21,7 +21,6 @@ Claude API course at: ~/Desktop/AI/Claude-Api-Course
 
 ~/.claude/skills and ~/.claude/CLAUDE.md are symlinked into the repo — `git add . && commit && push` is the full sync, no copying.
 Skill portfolio: README.md in the repo. Change history: CHANGELOG.md in the repo — log session changes there, not in this file.
-gstack (~/.claude/skills/gstack/) is third-party, updated via its own git and /gstack-upgrade — not tracked in the claude-skills repo. Requires bun (~/.bun/bin/bun) and Playwright Chromium.
 
 ## Open Items
 

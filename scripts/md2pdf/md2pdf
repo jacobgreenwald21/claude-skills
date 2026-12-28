@@ -1,0 +1,54 @@
+#!/usr/bin/env bash
+# md2pdf: markdown -> PDF via pandoc + Typst, in the house style (style.typ).
+#
+#   md2pdf input.md [-o out.pdf] [--title "T"] [--subtitle "S"] [--author "A"]
+#          [--date "D" | --today] [--toc] [--keep-typ]
+#
+# Default output: input path with .pdf. Title comes from --title, else YAML
+# front matter, else none (a leading "# Heading" just renders as a heading).
+# Needs: pandoc (3.x), typst (brew install typst).
+set -euo pipefail
+
+here="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit "${1:-0}"; }
+
+in="" out="" toc=0 keep=0
+meta=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -o|--output) out="$2"; shift 2 ;;
+    --title)     meta+=(-M "title=$2"); shift 2 ;;
+    --subtitle)  meta+=(-M "subtitle=$2"); shift 2 ;;
+    --author)    meta+=(-M "author=$2"); shift 2 ;;
+    --date)      meta+=(-M "date=$2"); shift 2 ;;
+    --today)     meta+=(-M "date=$(date '+%B %-d, %Y')"); shift ;;
+    --toc)       toc=1; shift ;;
+    --keep-typ)  keep=1; shift ;;
+    -h|--help)   usage 0 ;;
+    -*)          echo "md2pdf: unknown option $1" >&2; usage 1 ;;
+    *)           [ -z "$in" ] || { echo "md2pdf: one input file only" >&2; exit 1; }; in="$1"; shift ;;
+  esac
+done
+[ -n "$in" ] || usage 1
+[ -f "$in" ] || { echo "md2pdf: no such file: $in" >&2; exit 1; }
+for c in pandoc typst; do
+  command -v "$c" >/dev/null || { echo "md2pdf: $c not found (brew install $c)" >&2; exit 1; }
+done
+
+in_abs="$(cd "$(dirname "$in")" && pwd)/$(basename "$in")"
+[ -n "$out" ] || out="${in_abs%.*}.pdf"
+# The .typ sits next to the input so relative image paths still resolve.
+typ="$(dirname "$in_abs")/.md2pdf-$$.typ"
+[ "$keep" = 1 ] && typ="${out%.pdf}.typ"
+trap '[ "$keep" = 1 ] || rm -f "$typ"' EXIT
+
+toc_flag=()
+[ "$toc" = 1 ] && toc_flag=(--toc)
+
+pandoc "$in_abs" -f gfm -t typst \
+  --template "$here/template.typ" -V style="$here/style.typ" \
+  --lua-filter "$here/alerts.lua" \
+  ${meta[@]+"${meta[@]}"} ${toc_flag[@]+"${toc_flag[@]}"} -o "$typ"
+
+typst compile --root / "$typ" "$out"
+echo "$out"

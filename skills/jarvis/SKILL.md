@@ -11,7 +11,7 @@ Given the current session and memory context, surface 3 specific short-term idea
 ## Phase 1 — Load Context
 Read the following in order:
 1. **Current session** — what has been built, decided, discussed, or attempted. Note anything in progress, anything explicitly rejected, and any open questions.
-2. **Memory files** — read `/Users/jacob/.claude/projects/-Users-jacob/memory/` for relevant project, feedback, and user memories. These are the primary external context source.
+2. **Memory files** — read `/Users/jacob/.claude/projects/-Users-jacob/memory/` (global) and, if the session runs in a project, that project's memory dir (`~/.claude/projects/<project-path>/memory/`) for relevant project, feedback, and user memories. These are the primary external context source; project memory often holds the state of whatever is actually in progress.
 3. **Decision log** — read `~/Desktop/AI/claude-skills/context/decision-log.md` for how Jacob weighs options and any open decisions.
 4. **CLAUDE.md** — use only for high-level orientation (who Jacob is, what he's working toward). Do not let it override session-specific context.
 

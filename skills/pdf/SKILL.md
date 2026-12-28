@@ -1,6 +1,6 @@
 ---
 name: pdf
-description: Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill.
+description: Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs (including turning markdown or a write-up into a PDF, which goes through md2pdf), filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill.
 license: Proprietary. LICENSE.txt has complete terms
 ---
 
@@ -9,6 +9,20 @@ license: Proprietary. LICENSE.txt has complete terms
 ## Overview
 
 This guide covers essential PDF processing operations using Python libraries and command-line tools. For advanced features, JavaScript libraries, and detailed examples, see REFERENCE.md. If you need to fill out a PDF form, read FORMS.md and follow its instructions.
+
+## Making a PDF from markdown or written content (default path)
+
+PDF is Jacob's default output format. For any document, write-up, report, recap or handoff, write markdown and convert it with md2pdf. Don't hand-build it with reportlab:
+
+```bash
+~/Desktop/AI/claude-skills/scripts/md2pdf/md2pdf input.md [-o out.pdf] [--title "T"] [--subtitle "S"] [--author "A"] [--today | --date "D"] [--toc]
+```
+
+- pandoc reads the markdown as GFM, then Typst typesets it in the house style (`scripts/md2pdf/style.typ`): letter size, 1in margins, page numbers, a running header with the title, tables whose rows split across pages, code blocks, footnotes, math, emoji and GitHub alerts.
+- Title comes from `--title` or YAML front matter. If there is neither, there's no title block, and a leading `# Heading` renders as an ordinary heading.
+- Limits: raw HTML in the markdown is dropped, and images must be local files (download remote ones first).
+- To check the result visually: rerun with `--keep-typ`, then `typst compile --root / --ppi 80 --pages 1 out.typ 'page-{0p}.png'` and read the PNG.
+- Use reportlab/pypdf (below) only for PDFs generated in code (forms, invoices, data-driven layouts) or for operations on existing PDFs.
 
 ## Quick Start
 
