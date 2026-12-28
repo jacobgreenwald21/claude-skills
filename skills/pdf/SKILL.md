@@ -15,11 +15,12 @@ This guide covers essential PDF processing operations using Python libraries and
 PDF is Jacob's default output format. For any document, write-up, report, recap or handoff, write markdown and convert it with md2pdf. Don't hand-build it with reportlab:
 
 ```bash
-~/Desktop/AI/claude-skills/scripts/md2pdf/md2pdf input.md [-o out.pdf] [--title "T"] [--subtitle "S"] [--author "A"] [--today | --date "D"] [--toc]
+~/Desktop/AI/claude-skills/scripts/md2pdf/md2pdf input.md [-o out.pdf] [--title "T"] [--subtitle "S"] [--author "A"] [--today | --date "D"] [--toc] [--hard-breaks]
 ```
 
 - pandoc reads the markdown as GFM, then Typst typesets it in the house style (`scripts/md2pdf/style.typ`): letter size, 1in margins, page numbers, a running header with the title, tables whose rows split across pages, code blocks, footnotes, math, emoji and GitHub alerts.
 - Title comes from `--title` or YAML front matter. If there is neither, there's no title block, and a leading `# Heading` renders as an ordinary heading.
+- Lines that start with a bold label (`**Project:** …`) always get their own line, even when the source has no blank lines between them (session logs, memory files). Use `--hard-breaks` when every newline should be kept.
 - Limits: raw HTML in the markdown is dropped, and images must be local files (download remote ones first).
 - To check the result visually: rerun with `--keep-typ`, then `typst compile --root / --ppi 80 --pages 1 out.typ 'page-{0p}.png'` and read the PNG.
 - Use reportlab/pypdf (below) only for PDFs generated in code (forms, invoices, data-driven layouts) or for operations on existing PDFs.
