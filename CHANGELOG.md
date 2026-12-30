@@ -2,6 +2,10 @@
 
 Session-level change history for the skill ecosystem, newest first. Handoff and Commander append here instead of CLAUDE.md, which loads on every turn. The skill portfolio itself lives in README.md.
 
+## 2026-12-30
+
+- No skill changes. Wardrobe session (separate private repo): packing lists, catalog edits, deal alert threshold lowered to 15%, closet view republished. New project memory note `wardrobe-naming-style.md` (brand + color naming).
+
 ## 2026-12-28
 
 - myth-busters v6 (v5 archived): the WITHOUT SKILL prompt now says "Do not use the Skill tool", and the guardrail says why. A general-purpose subagent sees the skill listing and could load the target skill itself, which would contaminate the baseline. Found while running myth-busters on pdf v3 (6/6 with skill, 4/6 without).
