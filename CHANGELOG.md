@@ -2,6 +2,9 @@
 
 Session-level change history for the skill ecosystem, newest first. Handoff and Commander append here instead of CLAUDE.md, which loads on every turn. The skill portfolio itself lives in README.md.
 
+## 2027-01-01
+- No skill changes. Wardrobe catalog complete (303 pieces, private wardrobe repo); deal-watch agent build is next, in its own session.
+
 ## 2026-12-30
 
 - No skill changes. Wardrobe session (separate private repo): packing lists, catalog edits, deal alert threshold lowered to 15%, closet view republished. New project memory note `wardrobe-naming-style.md` (brand + color naming).
